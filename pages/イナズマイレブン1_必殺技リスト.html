@@ -1411,10 +1411,10 @@ tr:nth-child(even) { background-color: #f9f9f9; }
  r = r * 41 / 4096
  r = r + unitcalc.magnification
  if (ランダム計算をする場合) {
- 	; 0以上unitcalc.random_width未満の乱数
- 	r += rand(unitcalc.random_width)
+  ; 0以上unitcalc.random_width未満の乱数
+  r += rand(unitcalc.random_width)
  } else {
- 	r += (unitcalc.random_width / 2)
+  r += (unitcalc.random_width / 2)
  }
  r += (unitcalc.shoot_power * 必殺技じゃないシュートの4段階の強さ(0～3))
  if(flagsが5の場合) {
@@ -1461,10 +1461,10 @@ tr:nth-child(even) { background-color: #f9f9f9; }
 
 ■属性の相性による補正を計算
  r = 0
- if(自身の属性と相手の属性が互角) {
+ if(属性(unit)と属性(opponent_unit)が互角) {
   return 0
  }
- if(自身の属性に対し相手の属性が有利) {
+ if(属性(unit)に対し属性(opponent_unit)が有利) {
   r -= 属性相性による補正(FW/GK)
  }
  else {
@@ -1477,27 +1477,30 @@ tr:nth-child(even) { background-color: #f9f9f9; }
  n = 0
  m = 0
  for (unit2 in 近くにいる選手) {
-  if(unitとunit2の属性が一致) {
+  if(属性(unit) == 属性(unit2)) {
    m += 1
   }
   n = n + 1
  }
- if(自身の属性に対し相手の属性が有利) {
+ r += n * 近くの選手の値への補正
+ 
+ if(属性(unit)に対し属性(opponent_unit)が有利) {
   r -= 属性相性による補正(MF/DF)
  }
- if(自身の属性に対し相手の属性が不利) {
+ if(属性(unit)に対し属性(opponent_unit)が不利) {
   r += 属性相性による補正(MF/DF)
  }
- if (n == 1) { ; ダブル
+ if (m == 1) { 
+  ; ダブル
   r += ダブルのときの補正
  }
- else if (n == 2) { ; トリプル
+ else if (m == 2) {
+  ; トリプル
   r += トリプルのときの補正
  }
  if (キーパーだったら(unit) && ほかいろいろな条件) {
   r += キーパーに向かってドリブルされてきた場合の補正
  }
- 
  return r
 </div>
 </p>
