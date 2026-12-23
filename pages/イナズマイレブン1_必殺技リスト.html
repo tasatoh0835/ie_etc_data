@@ -1396,11 +1396,15 @@ tr:nth-child(even) { background-color: #f9f9f9; }
 <td>属性相性による補正(FW/GK)</td>
 <td>10</td>
 </tr>
+<td>キーパーに向かってドリブルされてきた場合の補正</td>
+<td>60</td>
+</tr>
 </tbody>
 </table>
 <br>
 ■推定テクニック値計算ルーチン(無印3風)
 <div class="formula-box">
+■トータルテクニック計算式(ベース)
  r = 0
  r += 技威力 * unitcalc.power
  r += ステータスから基本となる値計算(unit, unitcalc)
@@ -1421,11 +1425,80 @@ tr:nth-child(even) { background-color: #f9f9f9; }
   ; コマンドがドリブルまたはブロックの場合、属性有利時は+16、属性不利時は-16が返される。互角時は0。
   r += ダブルやトリプルによる補正と属性の相性による補正を計算(unit, opponent_unit)
  }
+ 
  ; 属性一致補正に該当する処理が見当たらない
+ ; 無印1(EU版)、無印2、無印3ではここに一致補正が存在する
+ 
  ; limitが設定されており、計算結果がlimitより高くなる場合、limitを返す
  if (unitcalc.limit > 0かつ、unitcalc.limit < r) {
- 	r = unitcalc.limit
+  r = unitcalc.limit
  }
+
+■ステータスから基本となる値計算
+ r = 0
+ if(unitcalc.kick が 0以外) {
+  r += キック * unitcalc.kick
+ }
+ if(unitcalc.body が 0以外) {
+  r += ボディ * unitcalc.body
+ }
+ if(unitcalc.guard が 0以外) {
+  r += ガード * unitcalc.guard
+ }
+ if(unitcalc.control が 0以外) {
+  r += コントロール * unitcalc.control
+ }
+ if(unitcalc.speed が 0以外) {
+  r += スピード * unitcalc.speed
+ }
+ if(unitcalc.guts が 0以外) {
+  r += ガッツ * unitcalc.guts
+ }
+ if(unitcalc.guard が 0以外) {
+  r += スタミナ * unitcalc.stamina
+ }
+ return r
+
+■属性の相性による補正を計算
+ r = 0
+ if(自身の属性と相手の属性が互角) {
+  return 0
+ }
+ if(自身の属性に対し相手の属性が有利) {
+  r -= 属性相性による補正(FW/GK)
+ }
+ else {
+  r += 属性相性による補正(FW/GK)
+ }
+ return r
+
+■ダブルやトリプルによる補正と属性の相性による補正を計算
+ r = 0
+ n = 0
+ m = 0
+ for (unit2 in 近くにいる選手) {
+  if(unitとunit2の属性が一致) {
+   m += 1
+  }
+  n = n + 1
+ }
+ if(自身の属性に対し相手の属性が有利) {
+  r -= 属性相性による補正(MF/DF)
+ }
+ if(自身の属性に対し相手の属性が不利) {
+  r += 属性相性による補正(MF/DF)
+ }
+ if (n == 1) { ; ダブル
+  r += ダブルのときの補正
+ }
+ else if (n == 2) { ; トリプル
+  r += トリプルのときの補正
+ }
+ if (キーパーだったら(unit) && ほかいろいろな条件) {
+  r += キーパーに向かってドリブルされてきた場合の補正
+ }
+ 
+ return r
 </div>
 </p>
 </details>
